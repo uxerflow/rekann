@@ -32,7 +32,7 @@ const defaultFilters = {
   sort: 'Default order' as DirectorySort,
 }
 
-export function TeamDirectory({ data, onAdd }: { data: WorkspaceDetails; onAdd: () => void }) {
+export function TeamDirectory({ data, onAdd }: { data: WorkspaceDetails; onAdd?: () => void }) {
   const hydrated = useHydrated()
   const [people, setPeople] = useState<DirectoryEmployee[]>([])
   const [state, setState] = useState<LoadState>('loading')
@@ -140,8 +140,13 @@ export function TeamDirectory({ data, onAdd }: { data: WorkspaceDetails; onAdd: 
     setView(next)
     savePreferences(next, pinned)
   }
-  const add = data.permissions.invite && (
-    <Button className="directory-add" onClick={onAdd}>
+  const add = (data.permissions.invite || data.permissions.admin) && (
+    <Button
+      className="directory-add"
+      onClick={onAdd}
+      disabled={!onAdd || !data.permissions.invite}
+      title={!onAdd ? 'Adding employees is unavailable in this preview' : undefined}
+    >
       <Plus size={16} aria-hidden="true" />
       Add employee
     </Button>
@@ -473,11 +478,7 @@ export function TeamDirectory({ data, onAdd }: { data: WorkspaceDetails; onAdd: 
                   ? 'Try a different search or clear your filters.'
                   : 'Add your first employee to manage work details, attendance and documents in one place.'}
               </p>
-              {hasFilters ? (
-                <Button onClick={clear}>Clear search and filters</Button>
-              ) : (
-                data.permissions.invite && <Button onClick={onAdd}>Add employee</Button>
-              )}
+              {hasFilters ? <Button onClick={clear}>Clear search and filters</Button> : add}
             </div>
           </div>
         )}

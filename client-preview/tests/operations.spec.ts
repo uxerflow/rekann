@@ -10,7 +10,7 @@ test('the attendance detail, working schedule and approved time off agree', asyn
   await expect(page.getByRole('heading', { name: 'Aditya Ramadhan' })).toBeVisible()
   await expect(page.getByText('Annual leave', { exact: true })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Correct time' })).toHaveCount(0)
-  await page.getByRole('button', { name: 'Back to attendance' }).click()
+  await page.getByRole('link', { name: 'Back to attendance' }).click()
   await page.getByRole('button', { name: 'History', exact: true }).click()
   await page.getByRole('textbox', { name: 'Search members' }).fill('Tania Halim')
   const history = page.locator('tr').filter({ hasText: 'Tania Halim' })

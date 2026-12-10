@@ -76,12 +76,10 @@ export function AttendanceScreen({
   slug,
   zone,
   onTitle,
-  showDetailBack = false,
 }: {
   workspaceId: string
   slug: string
   zone: string
-  showDetailBack?: boolean
   onTitle?: (s: string) => void
 }) {
   const [data, setData] = useState<AttendancePageData | null>(null),
@@ -195,20 +193,6 @@ export function AttendanceScreen({
   const canManage = data?.canManage ?? false
   return (
     <div className="attendance-screen">
-      {showDetailBack && current && !rules && (
-        <div className="attendance-toolbar">
-          <Button
-            className="secondary"
-            onClick={() => {
-              setSelected(null)
-              setRecordDate(null)
-            }}
-          >
-            <ChevronLeft size={16} />
-            Back to attendance
-          </Button>
-        </div>
-      )}
       {toast && <DetailToast message={toast} onDismiss={() => setToast('')} />}
       {rules ? (
         <AttendanceRules data={data} workHref={workHref} onBack={() => setRules(false)} />

@@ -27,4 +27,10 @@ corepack pnpm exec wrangler deploy --profile rekann --config client-preview/wran
 
 The [custom domain](https://preview.rekann.app/) and the [direct Cloudflare link](https://rekann-client-preview.rekann-app.workers.dev/) serve the same static build. The preview Worker has no production or staging routes or bindings.
 
+To verify the branded URL after deployment, run the same browser tests against the public static preview with the default DNS resolver. This command does not start a local server or redirect requests to an IP.
+
+```sh
+REKANN_VERIFY_PUBLIC_PREVIEW=1 corepack pnpm exec playwright test --config client-preview/playwright.config.ts
+```
+
 After publishing, open the dashboard and a deep link in a fresh browser session using the network’s default DNS. A public DNS lookup or a test with a forced IP can help diagnose a problem, but neither confirms a visitor can open the link. If the custom domain still fails, test the direct link and share that address until the custom domain works on the affected network.

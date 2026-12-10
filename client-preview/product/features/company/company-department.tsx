@@ -93,7 +93,7 @@ export function CompanyDepartment({
                   <div className="company-department-person">
                     <Avatar name={`${p.firstName} ${p.lastName}`} image={mediaUrl(p.avatarKey)} />
                     <span>
-                      {company.admin && p.recordId ? (
+                      {data.permissions.admin && p.recordId ? (
                         <a href={`/w/${data.workspace.slug}/team/records/${p.recordId}`}>
                           {p.firstName} {p.lastName}
                         </a>

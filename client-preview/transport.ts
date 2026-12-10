@@ -1,5 +1,5 @@
 import { handlePeople } from './people'
-import { handleOperations } from './operations'
+import { handleOperations } from './operations-data'
 import { handleShowcase } from './showcase'
 
 export function useSampleTransport() {

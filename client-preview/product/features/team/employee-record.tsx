@@ -460,13 +460,16 @@ export function EmployeeRecordScreen({
             </aside>
             <div className="employee-record-content" aria-busy={tabLoading}>
               <nav className="employee-profile-tabs" aria-label="Employee information">
-                {(workProfileOnly
-                  ? ['Basic information']
-                  : ['Basic information', 'Attendance', 'Leaves', 'Documents']
-                ).map((t) => (
+                {['Basic information', 'Attendance', 'Leaves', 'Documents'].map((t) => (
                   <button
                     key={t}
                     aria-current={t === tab ? 'page' : undefined}
+                    disabled={workProfileOnly && t !== 'Basic information'}
+                    title={
+                      workProfileOnly && t !== 'Basic information'
+                        ? 'Unavailable in this preview'
+                        : undefined
+                    }
                     onClick={() => setTab(t)}
                   >
                     {t}

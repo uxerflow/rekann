@@ -347,8 +347,34 @@ export function operationsSummary() {
   }
 }
 
-export function getOverview() {
-  const summary = operationsSummary()
+// Sample reports submitted during an ordinary studio workday, keyed to the same attendance roster.
+const reportTimes: Readonly<Record<string, string>> = {
+  p01: '11:30',
+  p02: '16:10',
+  p03: '15:45',
+  p04: '16:20',
+  p05: '14:50',
+  p06: '16:00',
+  p07: '15:20',
+  p08: '16:40',
+  p09: '17:10',
+  p11: '16:30',
+  p12: '16:45',
+  p15: '14:25',
+}
+
+export function getOverview(now = new Date()) {
+  const attendance = members.map((member) => attendanceRow(member, today, now))
+  const working = attendance.filter(
+    (row) => !['Time off', 'Day off', 'Not required'].includes(row.status),
+  )
+  const present = working.filter((row) => row.sessions.length > 0)
+  const late = present.filter((row) => row.lateMinutes > 0).length
+  // A report is expected once the member starts work. Never count a future submission as received.
+  const missingReports = present.filter(({ memberId }) => {
+    const time = reportTimes[memberId]
+    return !time || localTime(today, time) > now
+  }).length
   const pending = requests.filter((r) => r.status === 'pending')
   const formatDate = (date: string) =>
     new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: zone }).format(
@@ -356,7 +382,7 @@ export function getOverview() {
     )
   const describe = (r: LeaveRequest) => ({
     id: r.id,
-    name: members.find((m) => m.id === r.memberId)!.name,
+    person: members.find((m) => m.id === r.memberId)!,
     description:
       r.type +
       ' · ' +
@@ -372,9 +398,12 @@ export function getOverview() {
       weekday(today),
   )
   return {
-    present: summary.attendance.filter((r) =>
-      ['Present', 'Working', 'Late', 'Missing clock-out'].includes(r.status),
-    ).length,
+    present: present.length,
+    scheduled: working.length,
+    onTime: present.length - late,
+    late,
+    absent: working.filter((row) => row.status === 'Absent').length,
+    missingReports,
     pending: pending.length,
     outToday: away.length,
     requests: pending.map(describe),

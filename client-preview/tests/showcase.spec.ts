@@ -45,3 +45,27 @@ test('preview AI reads studio records locally in Indonesian and opens its source
   await expect(page).toHaveURL(/\/team$/)
   expect(network).toEqual([])
 })
+
+test('the live workspace header opens the assistant against the same local Acme data', async ({
+  page,
+}) => {
+  const network: string[] = []
+  page.on('request', (req) => {
+    if (new URL(req.url()).pathname.startsWith('/api/')) network.push(req.url())
+  })
+  await page.goto('/w/acme/team')
+  const trigger = page.getByRole('button', { name: 'Open Assistant' })
+  await trigger.click()
+  const drawer = page.locator('#workspace-assistant')
+  await expect(drawer).toBeVisible()
+  const input = drawer.getByRole('textbox', { name: 'Message Rekann AI' })
+  await input.fill('Berapa karyawan di studio?')
+  await input.press('Enter')
+  await expect(
+    drawer.getByText('Ada 16 anggota tim di Acme, tersebar di 4 departemen.'),
+  ).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(drawer).not.toBeVisible()
+  await expect(trigger).toBeFocused()
+  expect(network).toEqual([])
+})

@@ -1,18 +1,12 @@
 import { Link } from '@tanstack/react-router'
-import { Avatar } from './product/components/ui'
-import { Chart, Legend, QuickNotes } from './product/features/workspace/dashboard'
+import { Avatar, mediaUrl } from './product/components/ui'
+import { Chart, DashboardMetrics, Legend, QuickNotes } from './product/features/workspace/dashboard'
 import { people, departments, workspaceData } from './people'
-import { getOverview } from './operations'
+import { getOverview } from './operations-data'
 export function Overview() {
-  const summary = getOverview()
-  const base = '/w/' + workspaceData.workspace.slug
   const now = new Date()
-  const date = new Intl.DateTimeFormat('en-GB', {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-    timeZone: 'Asia/Jakarta',
-  }).format(now)
+  const summary = getOverview(now)
+  const base = '/w/' + workspaceData.workspace.slug
   const hour = Number(
     new Intl.DateTimeFormat('en-GB', {
       hour: '2-digit',
@@ -28,46 +22,24 @@ export function Overview() {
           Good {hour < 12 ? 'morning' : hour < 18 ? 'afternoon' : 'evening'},{' '}
           {workspaceData.employee.firstName}
         </h1>
-        <p>{date} · Your team at Acme</p>
+        <p>Here is your workforce overview and HR insights for today.</p>
       </div>
-      <div className="dashboard-metrics">
-        {[
-          ['Present today', summary.present, 'Employees checked in', 'present', 'attendance'],
-          ['Pending approvals', summary.pending, 'Time-off requests', 'approvals', 'leaves'],
-          [
-            'Team members',
-            people.length,
-            'Across ' + departments.length + ' departments',
-            'setup-employee',
-            'team',
-          ],
-        ].map(([label, value, hint, icon, target]) => (
-          <Link
-            key={label}
-            to={base + '/' + target}
-            search={target === 'leaves' ? { tab: 'requests' } : {}}
-            className="dashboard-metric"
-          >
-            <div>
-              <h2>{label}</h2>
-              <strong>{value}</strong>
-              <p>{hint}</p>
-            </div>
-            <img width="96" height="90" alt="" src={'/dashboard/' + icon + '.svg'} />
-          </Link>
-        ))}
-      </div>
+      <DashboardMetrics
+        present={summary.present}
+        pending={summary.pending}
+        reports={summary.missingReports}
+      />
       <div className="dashboard-middle">
         <section className="dashboard-card attention-card">
           <header>
             <h2>Needs your attention</h2>
             <Link to={base + '/leaves'} search={{ tab: 'requests' }}>
-              See all
+              See all <img src="/dashboard/see-all.svg" width="14" height="14" alt="" />
             </Link>
           </header>
           <div className="attention-list">
-            {summary.requests.slice(0, 3).map((r, i) => (
-              <div className="attention-row" key={i}>
+            {summary.requests.slice(0, 4).map((r) => (
+              <div className="attention-row" key={r.id}>
                 <img
                   className="attention-icon"
                   src="/dashboard/time-off.svg"
@@ -76,7 +48,7 @@ export function Overview() {
                   height="36"
                 />
                 <div>
-                  <h3>{r.name}</h3>
+                  <h3>{r.person.name}</h3>
                   <p>{r.description}</p>
                 </div>
                 <Link
@@ -84,7 +56,7 @@ export function Overview() {
                   to={base + '/leaves'}
                   search={{ tab: 'requests', request: r.id }}
                 >
-                  View
+                  Review
                 </Link>
               </div>
             ))}
@@ -101,25 +73,30 @@ export function Overview() {
         <section className="dashboard-card detail-card">
           <header>
             <h2>Today’s attendance</h2>
-            <strong>{Math.round((summary.present / people.length) * 100)}%</strong>
+            <strong>
+              {summary.scheduled ? Math.round((summary.present / summary.scheduled) * 100) : 0}%
+            </strong>
           </header>
           <Chart
-            values={[
-              summary.present,
-              summary.outToday,
-              people.length - summary.present - summary.outToday,
-            ]}
-            colors={['#1da578', '#ff9228', '#008cff']}
+            values={[summary.onTime, summary.late, summary.absent]}
+            colors={['#1da578', '#ff9228', '#ff5262']}
           />
           <Legend
-            labels={['Checked in', 'Time off', 'Other team members']}
-            values={[
-              summary.present,
-              summary.outToday,
-              people.length - summary.present - summary.outToday,
-            ]}
-            markers={['green', 'orange', 'blue']}
+            labels={['On time', 'Late', 'Absent']}
+            values={[summary.onTime, summary.late, summary.absent]}
+            markers={['green', 'orange', 'red']}
           />
+          <footer>
+            Last updated:{' '}
+            <span>
+              {new Intl.DateTimeFormat('en-GB', {
+                timeZone: 'Asia/Jakarta',
+                hour: '2-digit',
+                minute: '2-digit',
+              }).format(now)}{' '}
+              WIB
+            </span>
+          </footer>
         </section>
         <section className="dashboard-card detail-card">
           <header>
@@ -129,16 +106,20 @@ export function Overview() {
                 {summary.outToday} {summary.outToday === 1 ? 'employee' : 'employees'}
               </strong>
             </div>
+            <Link to={base + '/leaves'}>
+              See all <img src="/dashboard/see-all.svg" width="14" height="14" alt="" />
+            </Link>
           </header>
           {summary.away.length ? (
             <div className="off-list">
               {summary.away.map((a) => (
-                <Link to={base + '/leaves'} key={a.name}>
-                  <Avatar name={a.name} />
+                <Link to={base + '/leaves'} search={{ request: a.id }} key={a.id}>
+                  <Avatar name={a.person.name} image={mediaUrl(a.person.avatarKey)} />
                   <span>
-                    <b>{a.name}</b>
+                    <b>{a.person.name}</b>
                     <small>{a.description}</small>
                   </span>
+                  <img src="/dashboard/row-chevron.svg" width="14" height="14" alt="" />
                 </Link>
               ))}
             </div>

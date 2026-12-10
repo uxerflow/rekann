@@ -331,7 +331,7 @@
   line-height: 24px;
   font-weight: 500;
 }
-.dashboard-card header button {
+.dashboard-card header :is(button, a) {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -478,7 +478,7 @@
   padding: 0 8px 8px;
   display: grid;
 }
-.off-list button {
+.off-list :is(button, a) {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -487,7 +487,7 @@
   padding: 10px 12px;
   text-align: left;
 }
-.off-list button > span:nth-child(2) {
+.off-list :is(button, a) > span:nth-child(2) {
   flex: 1;
 }
 .off-list b {
@@ -507,7 +507,8 @@
   font-size: 12px;
   line-height: 18px;
 }
-.off-avatar {
+.off-avatar,
+.off-list .avatar {
   width: 36px;
   height: 36px;
   border-radius: 50%;

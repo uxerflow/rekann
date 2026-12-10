@@ -2,6 +2,36 @@ import { expect, test } from '@playwright/test'
 
 const base = '/w/acme'
 
+test('directory list and grid retain the master layout and named member avatars', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 1024 })
+  await page.goto(base + '/team')
+  const table = page.getByRole('table')
+  await expect(table.locator('tbody tr .directory-person')).toHaveCount(15)
+  await expect(page.getByRole('button', { name: 'Add employee', exact: true })).toBeDisabled()
+  await expect(page.locator('.directory-toolbar')).toHaveCSS('height', '56px')
+  await expect(table.locator('thead tr')).toHaveCSS('height', '44px')
+  await expect(table.locator('tbody tr').first()).toHaveCSS('height', '60px')
+
+  await page.getByRole('textbox', { name: 'Search employees' }).fill('Tania Halim')
+  const avatar = table.locator('.directory-person .avatar')
+  await expect(avatar).toHaveText('TH')
+  await expect(avatar).toHaveCSS('border-radius', '50%')
+  await expect(avatar).toHaveCSS('width', '36px')
+  await expect(avatar).toHaveCSS('height', '36px')
+
+  await page.getByRole('button', { name: 'Grid View', exact: true }).click()
+  const card = page.locator('.directory-card')
+  await expect(card).toHaveCount(1)
+  await expect(card).toHaveCSS('width', '275px')
+  await expect(card).toHaveCSS('min-height', '232px')
+  await expect(card).toHaveCSS('border-radius', '18px')
+  await expect(card.locator('.avatar')).toHaveText('TH')
+  await expect(card.locator('.avatar')).toHaveCSS('width', '56px')
+  await expect(card.locator('.avatar')).toHaveCSS('height', '56px')
+})
+
 test('a visitor can find the researcher and open her work profile without an account', async ({
   page,
 }) => {
@@ -17,9 +47,14 @@ test('a visitor can find the researcher and open her work profile without an acc
   await expect(page.getByText('Research Associate', { exact: true })).toBeVisible()
   await expect(page.getByText('Research · three days', { exact: true })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Edit profile', exact: true })).toHaveCount(0)
-  await expect(page.locator('.employee-profile-tabs button')).toHaveCount(1)
+  const nav = page.getByRole('navigation', { name: 'Employee information' })
+  await expect(nav.getByRole('button', { name: 'Basic information' })).toBeEnabled()
+  for (const name of ['Attendance', 'Leaves', 'Documents'])
+    await expect(nav.getByRole('button', { name, exact: true })).toBeDisabled()
+  await page.getByRole('button', { name: 'Pin', exact: true }).click()
   await page.reload()
   await expect(page.getByRole('heading', { name: 'Tania Halim', exact: true })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Unpin', exact: true })).toBeEnabled()
   expect(remoteRequests).toEqual([])
 })
 
@@ -28,11 +63,17 @@ test('company guides, reporting lines and the published handbook can be explored
 }) => {
   await page.goto(base + '/company')
   await expect(page.getByRole('heading', { name: 'Acme', exact: true })).toBeVisible()
+  await page.getByRole('button', { name: /Design Product, brand/ }).click()
+  const employee = page.getByRole('link', { name: 'Gita Maheswari' })
+  await employee.click()
+  await expect(page.getByRole('heading', { name: 'Gita Maheswari' })).toBeVisible()
+  await page.goto(base + '/company')
   await page.getByRole('button', { name: 'Quick guide', exact: true }).click()
   await page.getByText('Which days does the team work from the studio?', { exact: true }).click()
   await expect(page.getByText(/Tuesday and Thursday are our shared studio days/)).toBeVisible()
   await page.getByRole('button', { name: 'Org Chart', exact: true }).click()
   await expect(page.locator('.company-org-card')).toHaveCount(16)
+  await expect(page.locator('button.company-org-card[data-person="p06"]')).toHaveCount(0)
   await page.locator('.company-org-card[data-person="p04"]').click()
   await expect(page.locator('.company-org-card[data-person="p06"]')).toHaveCount(0)
   await page.getByRole('button', { name: 'Expand all', exact: true }).click()

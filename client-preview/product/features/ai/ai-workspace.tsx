@@ -358,7 +358,7 @@ export function AiWorkspace({
         id={compact ? 'ai-message-drawer' : 'ai-message'}
         value={input}
         onChange={(e) => setInput(e.target.value)}
-        placeholder={sampleMode ? 'Ask about the studio team, attendance or time off...' : compact ? 'Ask about your team...' : 'Ask anything about your workforce...'}
+        placeholder={compact ? 'Ask about your team...' : 'Ask anything about your workforce...'}
         maxLength={2000}
         disabled={loading || !settings?.available}
         onKeyDown={(e) => {
@@ -387,7 +387,7 @@ export function AiWorkspace({
           </span>
         </div>
         <div>
-          {sampleMode ? <span className="ai-context-label" title="Explore the sample workspace without sending data to a model.">Demo assistant</span> : <SelectField
+          <SelectField
             label="AI model"
             placeholder="Choose model"
             value={settings?.funding === 'workspace' ? 'GPT-4.1 mini' : 'Rekann AI'}
@@ -397,9 +397,11 @@ export function AiWorkspace({
             compact
             required={false}
             menuWidth={264}
-            onOpen={() => void refreshAllowance()}
+            onOpen={sampleMode ? undefined : () => void refreshAllowance()}
             menuDescription={
-              settings && (
+              sampleMode ? (
+                <p>Demo assistant · Uses sample Acme data. No requests are sent to a model.</p>
+              ) : settings && (
                 <>
                   <p>
                     <strong>
@@ -424,10 +426,10 @@ export function AiWorkspace({
                   : 'Connect AI provider'
                 : 'Ask your admin to connect',
               icon: <Plus size={16} />,
-              disabled: !settings?.admin || busy,
+              disabled: sampleMode || !settings?.admin || busy,
               onSelect: () => setConnection('workspace'),
             }}
-          />}
+          />
           {busy && pending.current ? (
             <button
               type="button"

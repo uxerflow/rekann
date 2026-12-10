@@ -35,17 +35,20 @@ export function CompanyOrg({ company }: { company: CompanyData }) {
     }
     const next = new Set([...ancestors, person.id])
     const children = descendants(person.id)
+    const Card = children.length ? 'button' : 'div'
     return (
       <li key={person.id}>
-        <button
+        <Card
           className="company-org-card"
           data-person={person.id}
           aria-expanded={children.length ? !collapsed.includes(person.id) : undefined}
-          onClick={() =>
-            children.length &&
-            setCollapsed((c) =>
-              c.includes(person.id) ? c.filter((id) => id !== person.id) : [...c, person.id],
-            )
+          onClick={
+            children.length
+              ? () =>
+                  setCollapsed((c) =>
+                    c.includes(person.id) ? c.filter((id) => id !== person.id) : [...c, person.id],
+                  )
+              : undefined
           }
         >
           <Avatar
@@ -58,7 +61,7 @@ export function CompanyOrg({ company }: { company: CompanyData }) {
           <small>{person.jobTitle || 'Team member'}</small>
           {person.department && <span>{person.department}</span>}
           {children.length > 0 && <b>{children.length}</b>}
-        </button>
+        </Card>
         {children.length > 0 && !collapsed.includes(person.id) && (
           <ul>{children.map((c) => tree(c, next))}</ul>
         )}

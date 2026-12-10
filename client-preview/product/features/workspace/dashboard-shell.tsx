@@ -224,6 +224,11 @@ export function DashboardShell({
           >
             <LogOut size={16} />
           </button>
+          {preview && data.permissions.admin && (
+            <button className="icon-button" disabled aria-label="Settings" title="Settings · Unavailable in preview">
+              <img src="/dashboard/settings.svg" alt="" />
+            </button>
+          )}
           {!preview && (data.permissions.admin || data.permissions.invite || data.permissions.remove) && (
             <a className="icon-button" href={`${base}/access`} aria-label="Settings">
               <img src="/dashboard/settings.svg" alt="" />
@@ -323,7 +328,6 @@ export function DashboardShell({
             <Brand />
           </div>
           <div className="dash-top-actions">
-            {preview && <span className="preview-chip">Demo workspace</span>}
             <span className="dash-timezone">
               <img src="/dashboard/header-time.svg" width="16" height="16" alt="" />
               <WorkspaceClock timeZone={data.workspace.timeZone} />
@@ -337,7 +341,7 @@ export function DashboardShell({
             >
               <ControlIcon name="notification" />
             </button>
-            {!preview && !hideAssistant && view !== 'ai' && (
+            {!hideAssistant && view !== 'ai' && (
               <button
                 className="dash-assistant-trigger"
                 aria-label="Open Assistant"
@@ -400,6 +404,7 @@ export function DashboardShell({
               slug={data.workspace.slug}
               name={data.employee.firstName}
               compact
+              sampleMode={preview}
               onClose={closeAssistant}
             />
           ))}

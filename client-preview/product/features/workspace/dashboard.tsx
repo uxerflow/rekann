@@ -148,27 +148,12 @@ export function Dashboard({
               onDismiss={() => setDismissed(true)}
             />
           ) : (
-            <div className="dashboard-metrics">
-              {[
-                ['Present today', filled ? 18 : 0, 'Employees present', 'present'],
-                ['Pending approvals', filled ? 8 : 0, 'Awaiting decision', 'approvals'],
-                ['Reports missing today', filled ? 20 : 0, 'Haven’t submitted yet', 'reports'],
-              ].map(([label, value, hint, asset]) => (
-                <article className="dashboard-metric" key={label}>
-                  <div>
-                    <h2>{label}</h2>
-                    <strong>{wholeNumber(Number(value))}</strong>
-                    <p>{hint}</p>
-                  </div>
-                  <img
-                    src={`/dashboard/${!filled && asset === 'reports' ? 'reports-empty' : asset}.svg`}
-                    alt=""
-                    width="96"
-                    height="90"
-                  />
-                </article>
-              ))}
-            </div>
+            <DashboardMetrics
+              present={filled ? 18 : 0}
+              pending={filled ? 8 : 0}
+              reports={filled ? 20 : 0}
+              empty={!filled}
+            />
           )}
           <div className="dashboard-middle">
             <section className="dashboard-card attention-card">
@@ -349,6 +334,41 @@ export function Dashboard({
           </div>
         </>
       )}
+    </div>
+  )
+}
+export function DashboardMetrics({
+  present,
+  pending,
+  reports,
+  empty = false,
+}: {
+  present: number
+  pending: number
+  reports: number
+  empty?: boolean
+}) {
+  return (
+    <div className="dashboard-metrics">
+      {[
+        ['Present today', present, 'Employees present', 'present'],
+        ['Pending approvals', pending, 'Awaiting decision', 'approvals'],
+        [
+          'Reports missing today',
+          reports,
+          'Haven’t submitted yet',
+          empty ? 'reports-empty' : 'reports',
+        ],
+      ].map(([label, value, hint, asset]) => (
+        <article className="dashboard-metric" key={label}>
+          <div>
+            <h2>{label}</h2>
+            <strong>{wholeNumber(Number(value))}</strong>
+            <p>{hint}</p>
+          </div>
+          <img src={`/dashboard/${asset}.svg`} alt="" width="96" height="90" />
+        </article>
+      ))}
     </div>
   )
 }

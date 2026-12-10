@@ -5,7 +5,9 @@ import { ContentSkeleton } from './product/components/content-skeleton'
 import { workspaceData, viewer } from './people'
 
 const EmployeeRecord = lazy(() =>
-  import('./product/features/team/employee-record').then((m) => ({ default: m.EmployeeRecordScreen })),
+  import('./product/features/team/employee-record').then((m) => ({
+    default: m.EmployeeRecordScreen,
+  })),
 )
 const Policy = lazy(() =>
   import('./product/features/company/policy-editor').then((m) => ({ default: m.PolicyEditor })),
@@ -29,7 +31,7 @@ export function PeopleScreen({
       </Suspense>
     )
   if (view === 'company') return <CompanyScreen data={workspaceData} />
-  return <TeamDirectory data={workspaceData} onAdd={() => {}} />
+  return <TeamDirectory data={workspaceData} />
 }
 export function PolicyPreview({ id }: { id: string }) {
   return (

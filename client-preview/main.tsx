@@ -8,7 +8,8 @@ import {
 } from '@tanstack/react-router'
 import { DashboardShell } from './product/features/workspace/dashboard-shell'
 import { PeopleScreen, PolicyPreview } from './people-screens'
-import { OperationsScreen } from './operations'
+import { LeavesScreen } from './product/features/leaves/leaves-screen'
+import { AttendancePage } from './product/features/attendance/attendance-screen'
 import { ShowcaseScreen } from './showcase'
 import { viewer, workspaceData } from './people'
 import { useSampleTransport } from './transport'
@@ -30,22 +31,22 @@ function Screen() {
   if (detail) return <PeopleScreen view="team" employeeId={detail[1]} />
   const policy = /^company\/policies\/([\w-]+)$/.exec(path)
   if (policy) return <PolicyPreview id={policy[1]} />
+  if (path === 'attendance') return <AttendancePage data={workspaceData} viewer={viewer} />
   const available = path === 'overview' || sections.includes(path)
   return (
     <DashboardShell
       data={workspaceData}
       viewer={viewer}
       view={path}
-      hideAssistant
       onUnavailable={() => {}}
-      title={available ? (path === 'attendance' ? 'Attendance' : undefined) : 'Page unavailable'}
+      title={available ? undefined : 'Page unavailable'}
     >
       {path === 'overview' ? (
         <Overview />
       ) : path === 'company' || path === 'team' ? (
         <PeopleScreen key={path} view={path} />
-      ) : path === 'attendance' || path === 'leaves' ? (
-        <OperationsScreen key={path} view={path} />
+      ) : path === 'leaves' ? (
+        <LeavesScreen workspaceId={workspaceData.workspace.id} admin readOnly />
       ) : path === 'documents' || path === 'ai' ? (
         <ShowcaseScreen key={path} view={path} />
       ) : (
