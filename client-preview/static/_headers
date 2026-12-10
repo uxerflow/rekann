@@ -3,3 +3,12 @@
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer
   Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' blob:; worker-src 'self' blob:; frame-src 'self' blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'
+
+/
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+
+/w/acme
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+
+/w/acme/*
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
