@@ -69,3 +69,24 @@ test('the live workspace header opens the assistant against the same local Acme 
   await expect(trigger).toBeFocused()
   expect(network).toEqual([])
 })
+
+test('Amsterdam attendance and directory answers use the European roster in both languages', async ({
+  page,
+}) => {
+  await page.goto('/w/acme/ai')
+  const input = page.getByRole('textbox', { name: 'Message Rekann AI' })
+  await input.fill('Tampilkan kehadiran Emma de Vries hari ini')
+  await input.press('Enter')
+  await expect(
+    page.getByText('Ini ringkasan kehadiran hari ini untuk studio Amsterdam.'),
+  ).toBeVisible()
+  const report = page.getByRole('region', { name: 'Kehadiran studio' })
+  await expect(report).toContainText('Europe/Amsterdam')
+  await report.getByRole('button', { name: 'Table' }).click()
+  await expect(report.getByRole('row').filter({ hasText: 'Emma de Vries' })).toContainText(
+    'Studio Operations',
+  )
+  await input.fill('Who is Felix Weber?')
+  await input.press('Enter')
+  await expect(page.getByRole('region', { name: 'Team directory' })).toContainText('Felix Weber')
+})

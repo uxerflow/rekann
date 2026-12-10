@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { Avatar, mediaUrl } from './product/components/ui'
 import { Chart, DashboardMetrics, Legend, QuickNotes } from './product/features/workspace/dashboard'
-import { people, departments, workspaceData } from './people'
+import { people, departments, studioTimeZone, workspaceData } from './people'
 import { getOverview } from './operations-data'
 export function Overview() {
   const now = new Date()
@@ -11,7 +11,7 @@ export function Overview() {
     new Intl.DateTimeFormat('en-GB', {
       hour: '2-digit',
       hourCycle: 'h23',
-      timeZone: 'Asia/Jakarta',
+      timeZone: studioTimeZone,
     }).format(now),
   )
   const counts = departments.map((d) => people.filter((p) => p.department === d.name).length)
@@ -90,11 +90,11 @@ export function Overview() {
             Last updated:{' '}
             <span>
               {new Intl.DateTimeFormat('en-GB', {
-                timeZone: 'Asia/Jakarta',
+                timeZone: studioTimeZone,
                 hour: '2-digit',
                 minute: '2-digit',
-              }).format(now)}{' '}
-              WIB
+                timeZoneName: 'short',
+              }).format(now)}
             </span>
           </footer>
         </section>

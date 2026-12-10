@@ -1,5 +1,5 @@
 import type { AiConversation, AiReport, AiResult, AiSettings, AiTurn } from './product/shared/ai'
-import { people } from './people'
+import { people, studioCity, studioTimeZone } from './people'
 import { operationsSummary } from './operations-data'
 
 const chats = new Map<string, { meta: AiConversation; turns: AiTurn[] }>()
@@ -62,8 +62,9 @@ function answer(message: string): AiResult {
         'Di demo ini kamu bisa melihat data contoh studio. Perubahan data karyawan, persetujuan, dan undangan dinonaktifkan.',
       ),
     }
-  const named = people.filter(
-    (p) => q.includes(p.firstName.toLowerCase()) || q.includes(p.lastName.toLowerCase()),
+  const words = ' ' + q.replace(/[^\p{L}\p{N}]+/gu, ' ').trim() + ' '
+  const named = people.filter((p) =>
+    [p.firstName, p.lastName].some((name) => words.includes(' ' + name.toLowerCase() + ' ')),
   )
   const department =
     people.find((p) => q.includes(p.department.toLowerCase()))?.department ||
@@ -123,12 +124,12 @@ function answer(message: string): AiResult {
     )
     return wrap(
       t(
-        'Here is today’s attendance in Jakarta.',
-        'Ini ringkasan kehadiran hari ini untuk studio Jakarta.',
+        `Here is today’s attendance in ${studioCity}.`,
+        `Ini ringkasan kehadiran hari ini untuk studio ${studioCity}.`,
       ),
       {
         title: t('Studio attendance', 'Kehadiran studio'),
-        caption: today + ' · Asia/Jakarta',
+        caption: today + ' · ' + studioTimeZone,
         columns: [
           t('Name', 'Nama'),
           t('Department', 'Departemen'),

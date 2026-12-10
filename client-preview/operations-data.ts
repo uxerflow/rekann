@@ -1,17 +1,23 @@
 import {
   people,
   studioSchedule,
+  studioCity,
+  studioTimeZone as zone,
   researchSchedule,
   studioDepartments,
   workspaceData,
 } from './people'
 import type { AdminLeaves, LeavePolicy, LeaveRequest, LeaveOption } from './product/server/leaves'
 import type { AttendancePageData, AttendanceRow } from './product/server/attendance'
-import { addDate, attendanceSummary, type AttendanceContext } from './product/shared/attendance'
+import {
+  addDate,
+  attendanceSummary,
+  wallTime,
+  type AttendanceContext,
+} from './product/shared/attendance'
 import { dayInZone } from './product/shared/employee-detail'
 import { dateDays, periodBounds, policyRules } from './product/shared/leaves'
 
-const zone = 'Asia/Jakarta'
 const today = dayInZone(new Date(), zone)
 const weekday = (date: string) => ![0, 6].includes(new Date(date).getUTCDay())
 function businessDay(offset: number) {
@@ -24,7 +30,7 @@ function businessDay(offset: number) {
   }
   return date
 }
-const localTime = (date: string, time: string) => new Date(date + 'T' + time + ':00+07:00')
+const localTime = (date: string, time: string) => wallTime(date, time, zone)
 const workspaceId = workspaceData.workspace.id
 const peopleForLeave = people.map((p) => ({
   ...p,
@@ -40,14 +46,14 @@ const policySeed = [
     category: 'Annual leave',
     description:
       'Paid working days for travel, rest, and family plans. Arrange a handover with your project lead.',
-    days: 14,
+    days: 25,
   },
   {
     kind: 'custom',
-    name: 'Sick leave',
-    category: 'Sick',
-    description: 'Paid recovery time when a team member is unwell.',
-    days: 10,
+    name: 'Professional development leave',
+    category: 'Study leave',
+    description: 'Paid studio days for an agreed course, conference or professional qualification.',
+    days: 3,
   },
   {
     kind: 'permission',
@@ -89,7 +95,7 @@ const requestSeed: [number, number, number, number, LeaveRequest['status'], stri
     -1,
     0,
     'approved',
-    'Visiting family in Yogyakarta. The design critique is covered and the team has my handover notes.',
+    'Visiting family in Utrecht. The design critique is covered and the team has my handover notes.',
   ],
   [6, 2, 0, 0, 'approved', 'Afternoon appointment. My review slot has moved to the morning.'],
   [
@@ -102,7 +108,14 @@ const requestSeed: [number, number, number, number, LeaveRequest['status'], stri
   ],
   [12, 2, 1, 1, 'pending', 'Requesting two hours for a family appointment.'],
   [10, 0, 6, 8, 'approved', 'Short trip after the delivery milestone. Coverage has been arranged.'],
-  [2, 1, -3, -3, 'approved', 'Recovering at home. The team has the latest project files.'],
+  [
+    2,
+    1,
+    -3,
+    -3,
+    'approved',
+    'Attending a service design course in Rotterdam. The team has the latest project files.',
+  ],
   [5, 0, -13, -10, 'approved', 'Planned break between project phases.'],
   [
     14,
@@ -216,7 +229,7 @@ const members = people
       mode: 'Fixed',
       schedule: p.workSchedule === researchSchedule.name ? researchSchedule : studioSchedule,
       timeZone: zone,
-      location: 'Jakarta studio',
+      location: `${studioCity} studio`,
     } satisfies AttendanceContext,
   }))
   .sort((a, b) => a.name.localeCompare(b.name))

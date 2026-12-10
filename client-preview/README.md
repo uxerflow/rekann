@@ -1,8 +1,8 @@
 # Acme client preview
 
-The public preview opens a fictional Jakarta workspace without creating a session or an account. It is an assets-only Cloudflare deployment. There is no application server, database, scheduled job, email sender, private storage, or AI provider attached. Anyone with the URL can view the same synthetic company. Chat responses use local sample records. Chat edits live in memory and quick notes stay in the visitor’s browser.
+The public preview opens a fictional Amsterdam workspace without creating a session or an account. It is an assets-only Cloudflare deployment. There is no application server, database, scheduled job, email sender, private storage, or AI provider attached. Anyone with the URL can view the same synthetic company. Chat responses use local sample records. Chat edits live in memory and quick notes stay in the visitor’s browser.
 
-The directory, company handbook, department structure, working schedules, leave events, attendance summaries and dashboard use the same sample employees. Unsupported menu items are disabled. The preview UI in `product/` is a snapshot of the reviewed application components. Its server declarations are TypeScript descriptions only. The snapshot allows this branch to be shared without publishing the development branch’s unfinished backend changes. Refresh the snapshot deliberately when promoting new screens.
+The directory, company handbook, department structure, working schedules, leave events, attendance summaries and dashboard use the same sample employees. The 16 staff portraits are AI-generated and served as local WebP assets. Staff names, contact details and company records are fictional. Times use Europe/Amsterdam throughout the year. Unsupported menu items are disabled. The preview UI in `product/` is a snapshot of the reviewed application components. Its server declarations are TypeScript descriptions only. The snapshot allows this branch to be shared without publishing the development branch’s unfinished backend changes. Refresh the snapshot deliberately when promoting new screens.
 
 ## Verify locally
 
