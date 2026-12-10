@@ -375,9 +375,9 @@ export function DashboardMetrics({
 export function Chart({ values, colors }: { values: number[]; colors: string[] }) {
   return (
     <div className="dashboard-chart" aria-hidden="true">
-      {values.map((value, i) => (
-        <span key={i} style={{ flex: value, background: colors[i] }} />
-      ))}
+      {values.map((value, i) =>
+        value > 0 ? <span key={i} style={{ flexGrow: value, backgroundColor: colors[i] }} /> : null,
+      )}
     </div>
   )
 }
@@ -395,7 +395,11 @@ export function Legend({
       {labels.map((label, i) => (
         <div key={label}>
           <dt>
-            <img src={`/dashboard/legend-${markers[i]}.png`} width="10" height="10" alt="" />
+            {markers[i] === 'neutral' ? (
+              <span className="legend-neutral" aria-hidden="true" />
+            ) : (
+              <img src={`/dashboard/legend-${markers[i]}.png`} width="10" height="10" alt="" />
+            )}
             {label}
           </dt>
           <dd>{wholeNumber(values[i])}</dd>

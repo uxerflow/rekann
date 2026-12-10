@@ -72,7 +72,7 @@ function answer(message: string): AiResult {
   const matches = (p: { name: string; department: string }) =>
     (!department || p.department === department) &&
     (!named.length || named.some((n) => n.name === p.name))
-  if (/leave|time off|time-off|cuti|izin|libur|away/.test(q)) {
+  if (/leave|time off|time-off|off today|cuti|izin|libur|away/.test(q)) {
     const { today, leave } = operationsSummary()
     const daily = /today|hari ini/.test(q)
     const status = /pending|menunggu/.test(q)
@@ -81,10 +81,7 @@ function answer(message: string): AiResult {
         ? 'approved'
         : undefined
     const rows = leave.filter(
-      (p) =>
-        matches(p) &&
-        (!status || p.status === status) &&
-        (!daily || (p.startDate <= today && p.endDate >= today)),
+      (p) => matches(p) && (!status || p.status === status) && (!daily || p.scheduledToday),
     )
     const display = (s: string) =>
       id
@@ -107,7 +104,8 @@ function answer(message: string): AiResult {
         rows: rows.map((p) => [
           p.name,
           p.type,
-          p.startDate === p.endDate ? p.startDate : p.startDate + ' – ' + p.endDate,
+          (p.startDate === p.endDate ? p.startDate : p.startDate + ' – ' + p.endDate) +
+            (p.startTime && p.endTime ? ' · ' + p.startTime + '–' + p.endTime : ''),
           display(p.status),
         ]),
         bars: groupLabels(rows.map((p) => display(p.status))),

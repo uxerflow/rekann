@@ -3,6 +3,7 @@ import { Avatar, mediaUrl } from './product/components/ui'
 import { Chart, DashboardMetrics, Legend, QuickNotes } from './product/features/workspace/dashboard'
 import { people, departments, studioTimeZone, workspaceData } from './people'
 import { getOverview } from './operations-data'
+import './overview.css'
 export function Overview() {
   const now = new Date()
   const summary = getOverview(now)
@@ -15,8 +16,21 @@ export function Overview() {
     }).format(now),
   )
   const counts = departments.map((d) => people.filter((p) => p.department === d.name).length)
+  const attendance = [
+    { label: 'On time', count: summary.onTime, color: '#1da578', marker: 'green' },
+    { label: 'Late', count: summary.late, color: '#ff9228', marker: 'orange' },
+    { label: 'Absent', count: summary.absent, color: '#ff5262', marker: 'red' },
+  ]
+  if (summary.notCheckedIn > 0)
+    attendance.push({
+      label: 'Awaiting check-in',
+      count: summary.notCheckedIn,
+      color: '#b8b8b8',
+      marker: 'neutral',
+    })
+  const attendanceValues = attendance.map((item) => item.count)
   return (
-    <div className="dashboard" data-state="filled">
+    <div className="dashboard preview-overview" data-state="filled">
       <div className="dashboard-heading">
         <h1>
           Good {hour < 12 ? 'morning' : hour < 18 ? 'afternoon' : 'evening'},{' '}
@@ -74,17 +88,17 @@ export function Overview() {
           <header>
             <h2>Today’s attendance</h2>
             <strong>
-              {summary.scheduled ? Math.round((summary.present / summary.scheduled) * 100) : 0}%
+              {summary.scheduled
+                ? `${Math.round((summary.present / summary.scheduled) * 100)}%`
+                : '—'}
             </strong>
           </header>
-          <Chart
-            values={[summary.onTime, summary.late, summary.absent]}
-            colors={['#1da578', '#ff9228', '#ff5262']}
-          />
+          <Chart values={attendanceValues} colors={attendance.map((item) => item.color)} />
+          {!summary.scheduled && <p className="attendance-caption">No one is scheduled today.</p>}
           <Legend
-            labels={['On time', 'Late', 'Absent']}
-            values={[summary.onTime, summary.late, summary.absent]}
-            markers={['green', 'orange', 'red']}
+            labels={attendance.map((item) => item.label)}
+            values={attendanceValues}
+            markers={attendance.map((item) => item.marker)}
           />
           <footer>
             Last updated:{' '}

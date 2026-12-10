@@ -219,7 +219,11 @@ function AvatarPhoto({ src, fallback }: { src: string; fallback: ReactNode }) {
   )
 }
 export function mediaUrl(key?: string | null) {
-  if (import.meta.env.VITE_CLIENT_PREVIEW && key && /^demo-portraits\/p\d{2}\.webp$/.test(key))
+  if (
+    import.meta.env.VITE_CLIENT_PREVIEW &&
+    key &&
+    (key === 'demo-brand/acme.svg' || /^demo-portraits\/p\d{2}\.webp$/.test(key))
+  )
     return '/' + key
   return key ? `/api/app/media?key=${encodeURIComponent(key)}` : undefined
 }

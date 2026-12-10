@@ -94,13 +94,13 @@ test('daily report sample counts only checked-in staff and updates after submiss
     .locator('.dashboard-metric')
     .filter({ hasText: 'Reports missing today' })
     .locator('strong')
-  // Thursday: one part-time team member is off schedule and one is on approved leave.
+  // Thursday: Alice is off schedule, Felix and Anna are on full-day leave.
   await page.clock.setFixedTime(new Date('2026-12-10T10:00:00Z'))
   await page.goto('/')
-  await expect(metric).toHaveText('14')
+  await expect(metric).toHaveText('13')
   await page.clock.setFixedTime(new Date('2026-12-10T19:00:00Z'))
   await page.reload()
-  await expect(metric).toHaveText('4')
+  await expect(metric).toHaveText('3')
   await page.clock.setFixedTime(new Date('2026-12-12T10:00:00Z'))
   await page.reload()
   await expect(metric).toHaveText('0')
@@ -120,9 +120,9 @@ for (const [season, date, utcHour] of [
     await page.goto('/')
     await expect(page.getByRole('heading', { name: 'Good morning, Emma' })).toBeVisible()
     await expect(page.locator('.detail-card footer')).toContainText('11:29')
-    await expect(missing).toHaveText('14')
+    await expect(missing).toHaveText('13')
     await page.clock.setFixedTime(new Date(`${date}T${utcHour}:30:00Z`))
     await page.reload()
-    await expect(missing).toHaveText('13')
+    await expect(missing).toHaveText('12')
   })
 }

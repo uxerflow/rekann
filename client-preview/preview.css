@@ -8,10 +8,20 @@
 .dash-sidebar-footer [hidden] {
   display: none;
 }
-.dash-switcher select:disabled {
-  color: inherit;
-  opacity: 1;
-  cursor: default;
+.preview-workspace-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--color-text);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+}
+@media (min-width: 761px) {
+  .dash-ai.dash-collapsed > .dash-sidebar .preview-workspace-name {
+    display: none;
+  }
 }
 .preview-missing {
   padding: 32px;

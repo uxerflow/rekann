@@ -91,7 +91,7 @@ const workspace = {
   timeZone: studioTimeZone,
   managersEnabled: true,
   managerPermissions: [],
-  logoKey: null,
+  logoKey: 'demo-brand/acme.svg',
   createdBy: 'p02',
   createdAt,
   updatedAt: createdAt,

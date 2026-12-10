@@ -101,28 +101,15 @@ export function DashboardShell({
             <img src="/dashboard/sidebar-collapse.svg" alt="" />
           </button>
         </div>
-        <label className="dash-switcher">
+        <div
+          className="dash-switcher"
+          role="group"
+          aria-label={`Current workspace, ${data.workspace.name}`}
+          title={data.workspace.name}
+        >
           <Avatar name={data.workspace.name} image={mediaUrl(data.workspace.logoKey)} />
-          <select
-            disabled={preview}
-            aria-label="Switch workspace"
-            value={data.workspace.slug}
-            onChange={(e) =>
-              window.location.assign(
-                e.target.value === '__new'
-                  ? '/onboarding/company?newWorkspace=true'
-                  : `/w/${e.target.value}`,
-              )
-            }
-          >
-            {viewer.workspaces.map((w) => (
-              <option key={w.id} value={w.slug}>
-                {w.name}
-              </option>
-            ))}
-            {!preview && <option value="__new">Create a workspace</option>}
-          </select>
-        </label>
+          <span className="preview-workspace-name">{data.workspace.name}</span>
+        </div>
         <ScrollArea className="dash-nav-scroll" gutter={!(view === 'ai' && collapsed)}>
           <nav aria-label="Workspace navigation">
             {[

@@ -12,6 +12,7 @@ import type { AttendancePageData, AttendanceRow } from './product/server/attenda
 import {
   addDate,
   attendanceSummary,
+  scheduleWindow,
   wallTime,
   type AttendanceContext,
 } from './product/shared/attendance'
@@ -126,6 +127,30 @@ const requestSeed: [number, number, number, number, LeaveRequest['status'], stri
     'Travel dates changed. I will rebook once the workshop is confirmed.',
   ],
   [7, 2, -4, -4, 'approved', 'Collecting documents ahead of a scheduled studio visit.'],
+  [
+    9,
+    1,
+    0,
+    0,
+    'approved',
+    'Attending a finance workshop on forecasting for creative studios. Emma has the supplier payment schedule.',
+  ],
+  [
+    11,
+    1,
+    2,
+    2,
+    'pending',
+    'Requesting a day for an accessible prototyping course. Freja will run our morning design review.',
+  ],
+  [
+    4,
+    0,
+    5,
+    6,
+    'pending',
+    'Taking a long-planned family break. Elise will lead the client check-ins and has the account notes.',
+  ],
 ]
 const requests: LeaveRequest[] = requestSeed.map(
   ([idx, policyIndex, start, end, status, reason], i) => {
@@ -244,13 +269,16 @@ function attendanceRow(m: (typeof members)[number], date: string, now: Date): At
     .filter(coversDate)
     .map(({ type, duration, startTime, endTime }) => ({ type, duration, startTime, endTime }))
   const away = timeOff.some((r) => r.duration === 'Full day')
-  const seed = Math.floor(Date.parse(date) / 86400000) + Number(m.id.slice(1)) * 7
-  const clock = (minutes: number) =>
-    String(Math.floor(minutes / 60)).padStart(2, '0') + ':' + String(minutes % 60).padStart(2, '0')
-  const inTime = localTime(date, clock(9 * 60 + (seed % 7 === 0 ? 12 : (seed % 15) - 13)))
-  const outTime = localTime(date, clock(18 * 60 + (seed % 16)))
+  const day = Math.floor(Date.parse(date) / 86400000)
+  const seed = day + Math.floor(day / 7) + Number(m.id.slice(1)) * 13
+  const window = scheduleWindow(date, m.context)
   const sessions: AttendanceRow['sessions'] = []
-  if (m.context.schedule.days[new Date(date).getUTCDay()]?.enabled && !away && now >= inTime) {
+  // Most members arrive near the start of their shift. Vary arrivals by member and week.
+  // An occasional unrecorded shift stays "Not checked in" until the scheduled day ends.
+  if (window && !away && (seed % 53 !== 0 || timeOff.length > 0)) {
+    const offset = seed % 7 === 1 ? window.day.lateMinutes + 2 + (seed % 8) : (seed % 18) - 12
+    const inTime = new Date(window.start.getTime() + offset * 60000)
+    const outTime = new Date(window.end.getTime() + (seed % 16) * 60000)
     // Approved appointments split the recorded day, leaving no worked time inside the absence.
     const appointment = timeOff.find((r) => r.duration === 'Hours' && r.startTime && r.endTime)
     const addSession = (start: Date, end: Date) => {
@@ -332,6 +360,17 @@ export function handleOperations(path: string, method: string, _body: unknown): 
   return undefined
 }
 
+// The daily leave list includes approved appointments for the day, even before their start time.
+// Full-day leave alone removes a scheduled person from the attendance denominator.
+function scheduledLeaveToday(r: LeaveRequest) {
+  const member = members.find((m) => m.id === r.memberId)
+  return (
+    r.startDate <= today &&
+    today <= r.endDate &&
+    !!member?.context.schedule.days[new Date(today).getUTCDay()]?.enabled
+  )
+}
+
 export function operationsSummary() {
   const now = new Date()
   return {
@@ -355,6 +394,9 @@ export function operationsSummary() {
         status: r.status,
         startDate: r.startDate,
         endDate: r.endDate,
+        startTime: r.startTime,
+        endTime: r.endTime,
+        scheduledToday: scheduledLeaveToday(r),
       }
     }),
   }
@@ -368,7 +410,7 @@ const reportTimes: Readonly<Record<string, string>> = {
   p04: '16:20',
   p05: '14:50',
   p06: '16:00',
-  p07: '15:20',
+  p07: '14:45',
   p08: '16:40',
   p09: '17:10',
   p11: '16:30',
@@ -388,7 +430,9 @@ export function getOverview(now = new Date()) {
     const time = reportTimes[memberId]
     return !time || localTime(today, time) > now
   }).length
-  const pending = requests.filter((r) => r.status === 'pending')
+  const pending = requests
+    .filter((r) => r.status === 'pending')
+    .sort((a, b) => a.startDate.localeCompare(b.startDate))
   const formatDate = (date: string) =>
     new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: zone }).format(
       localTime(date, '12:00'),
@@ -400,22 +444,19 @@ export function getOverview(now = new Date()) {
       r.type +
       ' · ' +
       formatDate(r.startDate) +
-      (r.endDate === r.startDate ? '' : '–' + formatDate(r.endDate)),
+      (r.endDate === r.startDate ? '' : '–' + formatDate(r.endDate)) +
+      (r.startTime && r.endTime ? ' · ' + r.startTime + '–' + r.endTime : ''),
   })
-  const away = requests.filter(
-    (r) =>
-      r.status === 'approved' &&
-      r.unit === 'day' &&
-      r.startDate <= today &&
-      today <= r.endDate &&
-      weekday(today),
-  )
+  const away = requests
+    .filter((r) => r.status === 'approved' && scheduledLeaveToday(r))
+    .sort((a, b) => (a.startTime ?? '').localeCompare(b.startTime ?? ''))
   return {
     present: present.length,
     scheduled: working.length,
     onTime: present.length - late,
     late,
     absent: working.filter((row) => row.status === 'Absent').length,
+    notCheckedIn: working.filter((row) => row.status === 'Not checked in').length,
     missingReports,
     pending: pending.length,
     outToday: away.length,
