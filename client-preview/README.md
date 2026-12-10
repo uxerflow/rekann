@@ -25,4 +25,6 @@ Verify the Rekann profile/account and confirm the dedicated preview hostname is 
 corepack pnpm exec wrangler deploy --profile rekann --config client-preview/wrangler.jsonc
 ```
 
-The custom domain is `preview.rekann.app`. The preview Worker is `rekann-client-preview`. Its configuration has no production or staging routes or bindings. After publishing, verify the dashboard and a deep link in a fresh browser session.
+The [custom domain](https://preview.rekann.app/) and the [direct Cloudflare link](https://rekann-client-preview.rekann-app.workers.dev/) serve the same static build. The preview Worker has no production or staging routes or bindings.
+
+After publishing, open the dashboard and a deep link in a fresh browser session using the network’s default DNS. A public DNS lookup or a test with a forced IP can help diagnose a problem, but neither confirms a visitor can open the link. If the custom domain still fails, test the direct link and share that address until the custom domain works on the affected network.
