@@ -1,0 +1,114 @@
+.skeleton-block {
+  display: block;
+  height: 14px;
+  border-radius: 6px;
+  background: #f2f2f2;
+  animation: content-skeleton-pulse 1.4s ease-in-out infinite alternate;
+}
+.content-skeleton {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+  min-width: 0;
+}
+.content-skeleton-main {
+  padding: 32px;
+  min-width: 0;
+}
+.content-skeleton .skeleton-heading {
+  width: 40%;
+  height: 24px;
+  margin-bottom: 12px;
+}
+.content-skeleton .skeleton-description {
+  width: 65%;
+  margin-bottom: 32px;
+}
+.content-skeleton .skeleton-avatar {
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  margin-bottom: 24px;
+}
+.content-skeleton-rows {
+  display: grid;
+}
+.content-skeleton-row {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  align-items: center;
+  gap: 24px;
+  min-height: 64px;
+  border-bottom: 1px solid #e5e5e5;
+}
+.content-skeleton-company,
+.content-skeleton-profile {
+  grid-template-columns: minmax(0, 1fr) 360px;
+}
+.content-skeleton-company .content-skeleton-main {
+  padding: 32px 64px;
+}
+.content-skeleton-company .content-skeleton-rows {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.content-skeleton-company .content-skeleton-row {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 16px;
+  padding: 20px;
+  border: 1px solid #e5e5e5;
+  border-radius: 16px;
+  min-height: 140px;
+}
+.content-skeleton aside {
+  border-left: 1px solid #e5e5e5;
+  padding: 32px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.content-skeleton-editor {
+  grid-template-columns: minmax(0, 1fr) 280px;
+  background: #fafafa;
+  min-height: calc(100dvh - 48px);
+}
+.content-skeleton-editor .content-skeleton-main {
+  background: white;
+  border: 1px solid #e5e5e5;
+  margin: 32px auto;
+  padding: 48px;
+  width: min(100% - 48px, 794px);
+}
+.content-skeleton-editor .content-skeleton-row {
+  border: 0;
+}
+.content-skeleton-editor aside {
+  background: white;
+}
+@keyframes content-skeleton-pulse {
+  to {
+    background: #e5e5e5;
+  }
+}
+@media (max-width: 900px) {
+  .content-skeleton-company,
+  .content-skeleton-profile,
+  .content-skeleton-editor {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .content-skeleton aside {
+    display: none;
+  }
+  .content-skeleton-company .content-skeleton-main,
+  .content-skeleton-main {
+    padding: 24px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-block {
+    animation: none;
+  }
+}

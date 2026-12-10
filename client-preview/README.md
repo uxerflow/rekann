@@ -1,0 +1,28 @@
+# Acme client preview
+
+The public preview opens a fictional Jakarta workspace without creating a session or an account. It is an assets-only Cloudflare deployment. There is no application server, database, scheduled job, email sender, private storage, or AI provider attached. Anyone with the URL can view the same synthetic company. Chat responses use local sample records. Chat edits live in memory and quick notes stay in the visitor’s browser.
+
+The directory, company handbook, department structure, working schedules, leave events, attendance summaries and dashboard use the same sample employees. Unsupported menu items are disabled. The preview UI in `product/` is a snapshot of the reviewed application components. Its server declarations are TypeScript descriptions only. The snapshot allows this branch to be shared without publishing the development branch’s unfinished backend changes. Refresh the snapshot deliberately when promoting new screens.
+
+## Verify locally
+
+From the repository root run:
+
+```sh
+corepack pnpm install --frozen-lockfile
+corepack pnpm check:client-preview
+corepack pnpm build:client-preview
+corepack pnpm exec playwright test --config client-preview/playwright.config.ts
+```
+
+To open the built preview locally, run `corepack pnpm exec wrangler dev --local --config client-preview/wrangler.jsonc --port 4388`.
+
+## Publish the preview
+
+Verify the Rekann profile/account and confirm the dedicated preview hostname is available. Then run the command below from this worktree. Only the contents of `dist/client-preview` are uploaded.
+
+```sh
+corepack pnpm exec wrangler deploy --profile rekann --config client-preview/wrangler.jsonc
+```
+
+The custom domain is `preview.rekann.app`. The preview Worker is `rekann-client-preview`. Its configuration has no production or staging routes or bindings. After publishing, verify the dashboard and a deep link in a fresh browser session.
