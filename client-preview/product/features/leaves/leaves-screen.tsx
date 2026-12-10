@@ -28,7 +28,9 @@ export function LeavesScreen({
   const [state, setState] = useState<AdminLeaves | null>(null),
     [load, setLoad] = useState<'loading' | 'error' | 'ready'>('loading'),
     [reload, setReload] = useState(0)
-  const [tab, setTab] = useState('Time off'),
+  const [tab, setTab] = useState(() =>
+      new URLSearchParams(location.search).get('tab') === 'requests' ? 'Requests' : 'Time off',
+    ),
     [search, setSearch] = useState(''),
     [department, setDepartment] = useState('All departments'),
     [type, setType] = useState('All types'),
@@ -48,7 +50,9 @@ export function LeavesScreen({
   const [deleting, setDeleting] = useState(false)
   const closePolicyActions = useCallback(() => setPolicyMenu(null), [])
   const [recordMenu, setRecordMenu] = useState(false)
-  const [statusFilter, setStatusFilter] = useState('All requests')
+  const [statusFilter, setStatusFilter] = useState(() =>
+    new URLSearchParams(location.search).get('tab') === 'requests' ? 'Pending' : 'All requests',
+  )
   const recordAnchor = useRef<HTMLButtonElement>(null)
   const closeRecordMenu = useCallback(() => setRecordMenu(false), [])
   const policyAnchor = useRef<HTMLButtonElement>(null)
@@ -74,6 +78,8 @@ export function LeavesScreen({
       .then((s) => {
         if (!c.signal.aborted) {
           setState(s)
+          const selected = new URLSearchParams(location.search).get('request')
+          if (selected) setRequest(s.requests.find((r) => r.id === selected) ?? null)
           setLoad('ready')
         }
       })

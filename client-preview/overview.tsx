@@ -38,11 +38,16 @@ export function Overview() {
             'Team members',
             people.length,
             'Across ' + departments.length + ' departments',
-            'reports',
+            'setup-employee',
             'team',
           ],
         ].map(([label, value, hint, icon, target]) => (
-          <Link key={label} to={base + '/' + target} className="dashboard-metric">
+          <Link
+            key={label}
+            to={base + '/' + target}
+            search={target === 'leaves' ? { tab: 'requests' } : {}}
+            className="dashboard-metric"
+          >
             <div>
               <h2>{label}</h2>
               <strong>{value}</strong>
@@ -56,7 +61,9 @@ export function Overview() {
         <section className="dashboard-card attention-card">
           <header>
             <h2>Needs your attention</h2>
-            <Link to={base + '/leaves'}>See all</Link>
+            <Link to={base + '/leaves'} search={{ tab: 'requests' }}>
+              See all
+            </Link>
           </header>
           <div className="attention-list">
             {summary.requests.slice(0, 3).map((r, i) => (
@@ -72,7 +79,11 @@ export function Overview() {
                   <h3>{r.name}</h3>
                   <p>{r.description}</p>
                 </div>
-                <Link className="dashboard-small-button" to={base + '/leaves'}>
+                <Link
+                  className="dashboard-small-button"
+                  to={base + '/leaves'}
+                  search={{ tab: 'requests', request: r.id }}
+                >
                   View
                 </Link>
               </div>

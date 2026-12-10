@@ -66,3 +66,12 @@ test('mobile direct link refresh and menu stay within viewport', async ({ page }
   await expect(page.getByRole('heading', { name: /Nadia/ })).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy()
 })
+
+test('dashboard pending item opens the matching request', async ({ page }) => {
+  await page.goto('/')
+  const row = page.locator('.attention-row').filter({ hasText: 'Bagas Wiratama' })
+  await row.getByRole('link', { name: 'View' }).click()
+  const dialog = page.getByRole('dialog')
+  await expect(dialog).toBeVisible()
+  await expect(dialog).toContainText('Bagas Wiratama')
+})

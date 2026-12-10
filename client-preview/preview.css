@@ -51,3 +51,8 @@
 .off-list a small {
   color: var(--color-muted);
 }
+.dashboard-metric img[src$='setup-employee.svg'] {
+  width: 64px;
+  height: 64px;
+  margin-inline: 16px;
+}

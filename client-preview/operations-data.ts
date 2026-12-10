@@ -355,6 +355,7 @@ export function getOverview() {
       localTime(date, '12:00'),
     )
   const describe = (r: LeaveRequest) => ({
+    id: r.id,
     name: members.find((m) => m.id === r.memberId)!.name,
     description:
       r.type +
